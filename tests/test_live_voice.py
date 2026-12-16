@@ -398,6 +398,8 @@ def test_name_bias_adds_to_the_tokens_that_go_on_a_known_name_and_never_starts_o
 
 def test_real_earlybird_reads_the_same_with_names_it_did_not_hear():
     """The recording says "open spotify": leaning to other names must not change a word of it."""
+    if not os.path.exists(SAMPLE):
+        pytest.skip("no sample recording")
     try:
         rec = V.EarlybirdRecognizer(os.environ.get("EARLYBIRD", V.DEFAULT_MODEL), local_only=True).load()
     except V.VoiceUnavailable as e:
