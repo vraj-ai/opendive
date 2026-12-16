@@ -49,14 +49,26 @@ You need an Apple Silicon Mac and Python 3.11 or newer.
 ```bash
 git clone https://github.com/sahilmahendrakar/opendive && cd opendive
 uv venv --python 3.12 && uv pip install -r requirements.txt
-.venv/bin/python -m opendive
 ```
 
-> **The Kinglet weights are not public yet.** They are coming with our write-up on how we
-> post-trained them. Star or watch the repo to hear when they land.
+**Try speech recognition without Kinglet.** Earlybird downloads on the first run.
+Allow microphone access, say "open Spotify" and watch the words appear in the terminal.
+This mode prints what it hears without opening apps. Press Control-C to stop.
 
-Earlybird and the base models download on first start. macOS will ask for **Microphone**,
-**Accessibility** and **Screen Recording** access.
+```bash
+.venv/bin/python -m opendive --listen
+```
+
+**Control your Mac.** This requires access to the Kinglet weights. They are not public yet.
+If you see a 401 error for `sahilmahendrakar/fastcu-weights`, you can still use `--listen`.
+The weights are coming with our write-up on how we post-trained Kinglet.
+
+With access to the weights, start the full interface and allow Microphone, Accessibility
+and Screen Recording access when macOS asks.
+
+```bash
+.venv/bin/python -m opendive
+```
 
 | Key | |
 |---|---|
