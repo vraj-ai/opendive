@@ -382,22 +382,24 @@ def test_name_bias_adds_to_the_tokens_that_go_on_a_known_name_and_never_starts_o
     from fastcu.live import namebias as NB
     tok = PieceTok()
     b = NB.NameBias(tok, ["tuhaas", "Notes", "sam", "Sam Test", ""], bonus=4.0, first=0.0)
-    su, ha, as_ = (tok.ids[k] for k in ("_su", "ha", "as"))
+    tu, ha, as_ = (tok.ids[k] for k in ("_tu", "ha", "as"))
     assert b and "notes" not in [n.lower() for n in b.names] and "sam" not in b.names      # one token: left alone
     assert b.adds([]) == {} and b.adds([1, 2]) == {}                                       # no name is started
-    assert b.adds([1, su]) == {ha: 4.0} and b.adds([su, ha]) == {as_: 4.0} and b.adds([su, ha, as_]) == {}
+    assert b.adds([1, tu]) == {ha: 4.0} and b.adds([tu, ha]) == {as_: 4.0} and b.adds([tu, ha, as_]) == {}
     row = torch.full((200,), -9.0)
     row[5], row[ha] = -0.5, -3.0                                   # "ha" is 2.5 behind the best token
-    assert b.pick(row, [su]) == ha and b.pick(row, [1]) == 5       # wins after "su" only
+    assert b.pick(row, [tu]) == ha and b.pick(row, [1]) == 5       # wins after "tu" only
     row[ha] = -6.0
-    assert b.pick(row, [su]) == 5                                  # too far behind: nothing is forced
+    assert b.pick(row, [tu]) == 5                                  # too far behind: nothing is forced
     assert not NB.NameBias(tok, ["notes", "home"])                 # nothing to lean to: off
     two = NB.NameBias(tok, ["tuhaas"], bonus=4.0, first=2.0)       # a start bonus is possible, not the default
-    assert two.adds([])[tok.ids["_su"]] == 2.0
+    assert two.adds([])[tok.ids["_tu"]] == 2.0
 
 
 def test_real_earlybird_reads_the_same_with_names_it_did_not_hear():
     """The recording says "open spotify": leaning to other names must not change a word of it."""
+    if not os.path.exists(SAMPLE):
+        pytest.skip("no sample recording")
     try:
         rec = V.EarlybirdRecognizer(os.environ.get("EARLYBIRD", V.DEFAULT_MODEL), local_only=True).load()
     except V.VoiceUnavailable as e:
